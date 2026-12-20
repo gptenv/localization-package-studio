@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "localization-package-studio",
+  "version": "1.0.0",
+  "description": "Review multilingual subtitle delivery packages.",
+  "author": {
+    "name": "gptenv"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/gptenv/localization-package-studio",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Localization Package Studio",
+        "shortDescription": "Review multilingual deliveries",
+        "longDescription": "Inspect SRT and WebVTT tracks, compare timing, check language and asset coverage, and prepare delivery reports.",
+        "developerName": "gptenv",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive"
+        ],
+        "defaultPrompt": "Review these subtitle tracks for delivery issues.",
+        "logo": "./assets/icon.svg",
+        "composerIcon": "./assets/icon.svg"
+      }
+    }
+  }
+}
