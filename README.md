@@ -8,11 +8,11 @@ Node 22 or newer is required. Run `npm ci`, `npm test` and `npm run build`. Depl
 
 ## Hosted endpoint
 
-The [preview service](https://localization-package-studio-gptenv-x402-catalog.defcronyke.workers.dev/) runs on a Cloudflare version URL. The account reached its Worker creation limit, so the dedicated Worker could not be created. This URL may expire under version retention. The [MCP endpoint](https://localization-package-studio-gptenv-x402-catalog.defcronyke.workers.dev/mcp) provides six tools.
+The [preview service](https://localization-package-studio-gptenv-x402-catalog.defcronyke.workers.dev/) runs on a Cloudflare version URL. The account reached its Worker creation limit, so the dedicated Worker could not be created. This URL may expire under version retention. The [MCP endpoint](https://localization-package-studio-gptenv-x402-catalog.defcronyke.workers.dev/mcp) provides eight tools.
 
 ## Free and paid
 
-The free browser preview and MCP inspection accept up to two tracks. Individual parsing, auditing, conversion and comparison are available as tools. A report for up to 12 tracks is US$3 at `POST /v1/delivery-report` via x402 USDC on Base. The report includes normalized WebVTT and a findings CSV. Send JSON with `tracks` containing `language` and `text`, plus optional `expectedLanguages`, `assets`, `requiredAssets`, `thresholds` and `tolerance` in milliseconds.
+The free browser preview and MCP inspection accept up to two tracks. Individual parsing, auditing, conversion, comparison, temporal alignment and timing estimation are available as tools. A report for up to 12 tracks is US$3 at `POST /v1/delivery-report` via x402 USDC on Base. The report includes normalized WebVTT and a findings CSV. Send JSON with `tracks` containing `language` and `text`, plus optional `expectedLanguages`, `assets`, `requiredAssets`, `thresholds` and `tolerance` in milliseconds.
 
 Comparisons match cue positions. Split or merged cues need human review. Asset checks compare supplied filenames and do not inspect media contents. No audio transcription or translation is performed.
 

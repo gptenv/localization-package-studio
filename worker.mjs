@@ -2,7 +2,7 @@ import {Hono} from 'hono';
 import {HTTPFacilitatorClient} from '@x402/core/server';
 import {paymentMiddleware,x402ResourceServer} from '@x402/hono';
 import {ExactEvmScheme} from '@x402/evm/exact/server';
-import {parseTrack,render,retime,auditTrack,compareTracks,inspectPackage,deliveryReport} from './core.mjs';
+import {parseTrack,render,retime,auditTrack,compareTracks,inspectPackage,deliveryReport,alignTracks,estimateTiming} from './core.mjs';
 const wallet='0x8CDcbCAC0453b1e94aFf0DDB552d409fea6b7F9F';
 const json=(v,status=200)=>Response.json(v,{status,headers:{'cache-control':'no-store'}});
 const server=new x402ResourceServer(new HTTPFacilitatorClient({url:'https://facilitator.payai.network'})).register('eip155:8453',new ExactEvmScheme());
@@ -18,6 +18,8 @@ const tools=[
  ['audit_track','Check timing, overlap and reading limits.',obj({text:str,maxCps:num,maxLine:num},['text'])],
  ['convert_track','Convert SRT and WebVTT with a time shift and scale.',obj({text:str,format:str,offset:num,scale:num},['text'])],
  ['compare_tracks','Compare cue timings by position against a reference.',obj({reference:str,candidate:str,tolerance:num},['reference','candidate'])],
+ ['align_tracks','Map overlapping cues, including split and merged timing.',obj({reference:str,candidate:str},['reference','candidate'])],
+ ['estimate_timing','Estimate scale and offset from corresponding cue starts.',obj({reference:str,candidate:str},['reference','candidate'])],
  ['inspect_delivery','Check language coverage, assets and cue alignment.',packageSchema],
  ['purchase_options','Describe paid delivery reports and payment options.',obj({})]
 ].map(([name,description,inputSchema])=>({name,description,inputSchema}));
@@ -27,6 +29,8 @@ function call(name,a,origin){switch(name){
  case 'audit_track':return auditTrack(a.text,a);
  case 'convert_track':return retime(a.text,a);
  case 'compare_tracks':return compareTracks(a.reference,a.candidate,a.tolerance);
+ case 'align_tracks':return alignTracks(a.reference,a.candidate);
+ case 'estimate_timing':return estimateTiming(a.reference,a.candidate);
  case 'inspect_delivery':if(a.tracks?.length>2)throw Error('Free inspection supports two tracks');return inspectPackage(a);
  case 'purchase_options':return options(origin);
  default:throw Error('Unknown tool');

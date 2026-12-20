@@ -37,6 +37,34 @@ export function compareTracks(reference,candidate,tolerance=250){
     if(Math.abs(startDelta)>tolerance||Math.abs(endDelta)>tolerance)differences.push({cue:i+1,code:'timing_difference',startDelta,endDelta});else matched++;
   }return {referenceCues:a.length,candidateCues:b.length,matched,differences,method:'Cue index comparison; split and merged cues require human review.'};
 }
+export function alignTracks(reference,candidate){
+  const a=parseTrack(reference),b=parseTrack(candidate),pairs=[];
+  for(const cues of [a,b])if(cues.some((c,i)=>i>0&&c.start<cues[i-1].start))throw Error('Alignment requires chronological cues');
+  let overlapCount=0;
+  let j=0;
+  for(let i=0;i<a.length;i++){
+    while(j<b.length&&b[j].end<=a[i].start)j++;
+    const overlaps=[];
+    for(let k=j;k<b.length&&b[k].start<a[i].end;k++){
+      const overlap=Math.min(a[i].end,b[k].end)-Math.max(a[i].start,b[k].start);
+      if(overlap>0){if(++overlapCount>10000)throw Error('Too many overlapping cues');overlaps.push({cue:k+1,overlapMs:overlap})}
+    }
+    pairs.push({referenceCue:i+1,candidateCues:overlaps});
+  }
+  return {pairs,unmatchedReference:pairs.filter(p=>!p.candidateCues.length).map(p=>p.referenceCue)};
+}
+export function estimateTiming(reference,candidate){
+  const a=parseTrack(reference),b=parseTrack(candidate);
+  if(a.length!==b.length||a.length<2)throw Error('Timing estimation requires equal cue counts of at least two');
+  const points=a.map((c,i)=>({x:c.start,y:b[i].start}));
+  const mean=k=>points.reduce((sum,p)=>sum+p[k],0)/points.length;
+  const x=mean('x'),y=mean('y'),variance=points.reduce((sum,p)=>sum+(p.x-x)**2,0);
+  if(!variance)throw Error('Reference timestamps must differ');
+  const scale=points.reduce((sum,p)=>sum+(p.x-x)*(p.y-y),0)/variance;
+  const offsetMs=y-scale*x;
+  const residualMs=Math.sqrt(points.reduce((sum,p)=>sum+(p.y-(scale*p.x+offsetMs))**2,0)/points.length);
+  return {scale,offsetMs,residualMs,method:'Linear fit of cue starts by index. Review cue correspondence before applying.'};
+}
 export function inspectPackage(input){
   if(!Array.isArray(input?.tracks)||!input.tracks.length||input.tracks.length>12)throw Error('Provide 1–12 tracks');
   const seen=new Set(),tracks=input.tracks.map(t=>{if(!t||typeof t.language!=='string'||!/^[a-zA-Z0-9-]{2,35}$/.test(t.language)||seen.has(t.language.toLowerCase()))throw Error('Invalid or duplicate language');seen.add(t.language.toLowerCase());return {language:t.language,filename:t.filename||null,...auditTrack(t.text,input.thresholds)}});
@@ -45,7 +73,8 @@ export function inspectPackage(input){
   const missingLanguages=expected.filter(x=>!seen.has(x.toLowerCase()));
   const assets=input.assets??[],required=input.requiredAssets??[];
   if(!Array.isArray(assets)||!Array.isArray(required)||assets.length>100||required.length>100||[...assets,...required].some(x=>typeof x!=='string'))throw Error('Invalid asset lists');
-  return {version:1,tracks,comparisons,missingLanguages,missingAssets:required.filter(x=>!assets.includes(x)),ready:tracks.every(t=>t.valid)&&!missingLanguages.length&&required.every(x=>assets.includes(x))&&!comparisons.some(c=>c.differences.length)};
+  const alignments=input.tracks.slice(1).map(t=>({language:t.language,...alignTracks(input.tracks[0].text,t.text)}));
+  return {version:1,tracks,comparisons,alignments,missingLanguages,missingAssets:required.filter(x=>!assets.includes(x)),ready:tracks.every(t=>t.valid)&&!missingLanguages.length&&required.every(x=>assets.includes(x))&&!comparisons.some(c=>c.differences.length)};
 }
 export function deliveryReport(input){
   const report=inspectPackage(input);
