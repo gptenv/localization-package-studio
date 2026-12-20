@@ -3,7 +3,15 @@
   "name": "io.github.gptenv/localization-package-studio",
   "title": "Localization Package Studio",
   "description": "Review multilingual subtitle timing, language coverage and delivery manifests.",
-  "version": "1.0.0",
-  "repository": {"url":"https://github.com/gptenv/localization-package-studio","source":"github"},
-  "remotes": [{"type":"streamable-http","url":"https://localization-package-studio-gptenv-x402-catalog.defcronyke.workers.dev/mcp"}]
+  "version": "1.1.0",
+  "repository": {
+    "url": "https://github.com/gptenv/localization-package-studio",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://localization-package-studio-gptenv-x402-catalog.defcronyke.workers.dev/mcp"
+    }
+  ]
 }
